@@ -1,0 +1,6 @@
+# generated artifact: names of private vault nodes (repos/ideas/tech).
+# Regenerate with: python3 link_edges.py --vault <your vault> --out edges.json --apply
+edges.json
+__pycache__/
+*.pyc
+.opencode/
