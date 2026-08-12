@@ -70,6 +70,12 @@ Two skills in `~/.hermes/skills/software-development/`:
 Plus `vault-daily-briefing` (`/today` pattern) and `vault-web-capture`
 (Defuddle clean clipping) — see the same skills dir.
 
+## Local config (not committed)
+
+`opencode.json` is gitignored because it hardcodes local paths. A
+`opencode.example.json` is shipped as a template — copy it to `opencode.json`
+and fill in your own directories.
+
 ## Design notes / honest limits
 
 - **Edges are heuristic** (substring + co-occurrence). Precision > recall by

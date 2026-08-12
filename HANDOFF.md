@@ -3,7 +3,7 @@
 Dispatch command (Hermes runs this):
 ```
 opencode run --model openrouter/deepseek/deepseek-v4-flash-free \
-  --dir /home/alex/graph-eng \
+  --dir <REPO_ROOT> \
   "Build the two scripts described in SPEC.md. Read SPEC.md first for the full contract."
 ```
 
@@ -29,14 +29,14 @@ dry-run by default and only write when given an apply flag. It must never
 delete notes and must be safe to run repeatedly.
 
 After writing both scripts, verify them by running graphmem.py against the
-vault at /home/alex/Documents/Obsidian Vault with a seed of mulat and depth
+vault at $OBSIDIAN_VAULT with a seed of mulat and depth
 one, and again with a keyword seed about typhoon damage simulation. Also run
 the migrate script in dry-run mode and report the per-type counts. Report
 what each command printed. Do not commit anything to git.
 
 ## Contract notes for the worker
-- Scripts live at repo root: /home/alex/graph-eng/graphmem.py and
-  /home/alex/graph-eng/migrate_frontmatter.py
+- Scripts live at repo root: <REPO_ROOT>/graphmem.py and
+  <REPO_ROOT>/migrate_frontmatter.py
 - Stdlib only. If you think you need a dependency, stop and note it instead.
 - Read-only except migrate with --apply.
 - Idempotent frontmatter migration.

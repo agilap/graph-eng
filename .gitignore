@@ -4,3 +4,5 @@ edges.json
 __pycache__/
 *.pyc
 .opencode/
+# local opencode config (hardcodes user paths) — use opencode.example.json
+opencode.json

@@ -2,7 +2,7 @@
 
 Goal: make Hermes inject a GRAPH-derived ego-subgraph from the Obsidian
 vault instead of the flat memory blob. Source vault:
-`/home/alex/Documents/Obsidian Vault`.
+`$OBSIDIAN_VAULT` (your Obsidian vault path).
 
 ## 1. Node schema (frontmatter, every note)
 
