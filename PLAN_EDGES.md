@@ -37,5 +37,5 @@ with a fixed contract, then one assembler CLI.
 ## Verification (Hermes, independent of worker self-reports)
 - Each module: import + call on a synthetic fixture (in test file).
 - `link_edges.py --apply` on fixture: related filled; 2nd run no-op.
-- Real vault: `graphmem.py --seed mulat --depth 2` returns >1 node after linking.
+- Real vault: `graphmem.py --seed "Project Alpha" --depth 2` returns >1 node after linking.
 - Zero pip deps; tests in test_graphmem.py extended.

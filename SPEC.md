@@ -65,8 +65,8 @@ python graphmem.py --vault <path> --seed <note-name|keyword> [--depth 1] [--max-
 - Outputs the injection block to stdout.
 - `--json` outputs `{seeds, nodes:[{title,type,status,score,body}], edges}`.
 - Must NOT modify the vault. Read-only.
-- Resolve wikilinks case-insensitively (vault has `Mulat` vs `mulat`
-  history); match on normalized basename.
+- Resolve wikilinks case-insensitively (a vault may have `Project Alpha` vs
+  `project alpha`); match on normalized basename.
 
 `migrate_frontmatter.py` (separate script):
 - Walks vault, adds `type`/`status`/`since`/`related` to notes missing
@@ -76,10 +76,10 @@ python graphmem.py --vault <path> --seed <note-name|keyword> [--depth 1] [--max-
 - Idempotent.
 
 ## 5. Verification (Hermes, independent of worker)
-- `python graphmem.py --vault <vault> --seed mulat --depth 1` returns a
-  block containing mulat + its neighbors, no archived noise.
-- `--seed "typhoon damage simulation"` (keyword mode) returns landfall/gabay
-  adjacent nodes, proving keyword routing.
+- `python graphmem.py --vault <vault> --seed "Project Alpha" --depth 1`
+  returns a block containing Project Alpha + its neighbors, no archived noise.
+- `--seed "machine learning"` (keyword mode) returns adjacent tech/research
+  nodes, proving keyword routing.
 - `migrate_frontmatter.py` (dry) reports counts per type, writes nothing.
 - Zero pip dependencies (run on vanilla python3).
 - Scripts commit nothing; Hermes audits the diff.

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Tests for graphmem.py + migrate_frontmatter.py. Stdlib unittest, no deps.
 
+Fixtures are intentionally generic (no personal project names) so the suite
+stays usable as a standalone example of the engine on any vault.
+
 Run:  python3 test_graphmem.py
 """
 import json, os, re, subprocess, sys, tempfile, shutil, hashlib, unittest
@@ -23,14 +26,14 @@ def _hash(path):
 class Base(unittest.TestCase):
     def setUp(self):
         self.v = tempfile.mkdtemp(prefix="hermes-verify-graphmem-")
-        self._note("02 Projects/mulat.md", "type: project\nstatus: active",
-                   "Mulat sim. See [[landfall]] and [[GraphRAG]].")
-        self._note("03 Repos/landfall.md", "type: repo\nstatus: active",
-                   "Typhoon damage simulation for the Philippines. [[mulat]]")
-        self._note("04 Technologies/GraphRAG.md", "type: tech\nstatus: active",
-                   "Graph retrieval augmented generation.")
+        self._note("02 Projects/alpha-proj.md", "type: project\nstatus: active",
+                   "Alpha project sim. See [[ml-repo]] and [[topic-x]].")
+        self._note("03 Repos/ml-repo.md", "type: repo\nstatus: active",
+                   "Machine learning repo for retrieval. [[alpha-proj]]")
+        self._note("04 Technologies/topic-x.md", "type: tech\nstatus: active",
+                   "Topic X retrieval technique.")
         self._note("99 Old/oldproj.md", "type: project\nstatus: archived",
-                   "Dead project linked from [[mulat]].")
+                   "Dead project linked from [[alpha-proj]].")
         self._note("04 Technologies/Empty.md", "type: tech\nstatus: active", "")
 
     def tearDown(self):
@@ -58,22 +61,22 @@ class TestGraphmem(Base):
         return {n["title"] for n in json.loads(self._graphmem(*args, "--json"))["nodes"]}
 
     def test_title_seed_resolves(self):
-        self.assertIn("mulat", self.titles("--seed", "mulat", "--depth", "1"))
+        self.assertIn("alpha-proj", self.titles("--seed", "alpha-proj", "--depth", "1"))
 
     def test_depth1_pulls_neighbors(self):
-        t = self.titles("--seed", "mulat", "--depth", "1")
-        self.assertLessEqual({"landfall", "GraphRAG"}, t)
+        t = self.titles("--seed", "alpha-proj", "--depth", "1")
+        self.assertLessEqual({"ml-repo", "topic-x"}, t)
 
     def test_archived_neighbor_filtered(self):
-        self.assertNotIn("oldproj", self.titles("--seed", "mulat", "--depth", "1"))
+        self.assertNotIn("oldproj", self.titles("--seed", "alpha-proj", "--depth", "1"))
 
     def test_empty_body_filtered(self):
-        self.assertNotIn("Empty", self.titles("--seed", "GraphRAG", "--depth", "1"))
+        self.assertNotIn("Empty", self.titles("--seed", "topic-x", "--depth", "1"))
 
     def test_keyword_mode_routes(self):
-        data = json.loads(self._graphmem("--seed", "typhoon damage", "--json"))
+        data = json.loads(self._graphmem("--seed", "machine learning", "--json"))
         self.assertEqual(data["mode"], "keyword")
-        self.assertIn("landfall", {n["title"] for n in data["nodes"]})
+        self.assertIn("ml-repo", {n["title"] for n in data["nodes"]})
 
     def test_archived_seed_kept(self):
         self.assertIn("oldproj", self.titles("--seed", "oldproj"))
@@ -91,7 +94,7 @@ class TestGraphmem(Base):
 
     def test_read_only(self):
         before = _hash(self.v)
-        for s in ("mulat", "typhoon damage", "oldproj", "zzz"):
+        for s in ("alpha-proj", "machine learning", "oldproj", "zzz"):
             self._graphmem("--seed", s, "--json")
         self.assertEqual(_hash(self.v), before)
 
@@ -113,7 +116,7 @@ class TestMigrate(Base):
 
     def test_apply_adds_fields(self):
         self._migrate("--apply")
-        with open(os.path.join(self.v, "02 Projects/mulat.md")) as fh:
+        with open(os.path.join(self.v, "02 Projects/alpha-proj.md")) as fh:
             txt = fh.read()
         self.assertIn("since:", txt)
         self.assertIn("related:", txt)
@@ -137,22 +140,22 @@ class TestEdges(Base):
         self.assertNotIn("repoA", e)  # no false positive from 'plumber'
 
     def test_repo_tech_real_match(self):
-        self._note("04 Technologies/GraphRAG.md", "type: tech", "GraphRAG.")
-        self._note("03 Repos/landfall.md", "type: repo", "Uses GraphRAG here.")
+        self._note("04 Technologies/topic-x.md", "type: tech", "topic-x.")
+        self._note("03 Repos/ml-repo.md", "type: repo", "Uses topic-x here.")
         e = self._edges("edge_repo_tech")
-        self.assertEqual(e.get("landfall"), {"GraphRAG"})
+        self.assertEqual(e.get("ml-repo"), {"topic-x"})
 
     def test_project_repo_exact_title_only(self):
         # body-substring must NOT create edges (was the 43-repo noise source)
-        self._note("02 Projects/mulat.md", "type: project",
-                   "References landfall and gabay and liltown in body text.")
-        self._note("03 Repos/landfall.md", "type: repo", "x")
-        self._note("03 Repos/mulat.md", "type: repo", "x")
+        self._note("02 Projects/alpha-proj.md", "type: project",
+                   "References ml-repo and beta-proj in body text.")
+        self._note("03 Repos/ml-repo.md", "type: repo", "x")
+        self._note("03 Repos/alpha-proj.md", "type: repo", "x")
         e = self._edges("edge_project_repo")
-        # mulat<->mulat exact match yes; mulat->landfall (body) NO
-        self.assertIn("mulat", e)
-        self.assertIn("mulat", e["mulat"])
-        self.assertNotIn("landfall", e.get("mulat", set()))
+        # alpha-proj<->alpha-proj exact match yes; alpha-proj->ml-repo (body) NO
+        self.assertIn("alpha-proj", e)
+        self.assertIn("alpha-proj", e["alpha-proj"])
+        self.assertNotIn("ml-repo", e.get("alpha-proj", set()))
 
     def test_idea_refs_capped(self):
         # idea co-occurrence is capped at 5 targets.
@@ -180,8 +183,8 @@ class TestEdgesStore(Base):
     def setUp(self):
         super().setUp()
         # repo whose body names a tech -> edge_repo_tech produces a clean store edge
-        self._note("03 Repos/landfall.md", "type: repo\nstatus: active",
-                   "Typhoon damage simulation. Uses GraphRAG for retrieval.")
+        self._note("03 Repos/ml-repo.md", "type: repo\nstatus: active",
+                   "Machine learning repo. Uses topic-x for retrieval.")
 
     def test_link_edges_writes_store_not_vault(self):
         before = _hash(self.v)
@@ -201,20 +204,20 @@ class TestEdgesStore(Base):
         self.assertTrue(os.path.isfile(out))
         data = json.load(open(out))
         self.assertIn("edges", data)
-        # landfall->GraphRAG edge should be present (repo_tech, collision-free)
-        self.assertIn("landfall", data["edges"])
-        self.assertIn("GraphRAG", data["edges"]["landfall"])
+        # ml-repo->topic-x edge should be present (repo_tech, collision-free)
+        self.assertIn("ml-repo", data["edges"])
+        self.assertIn("topic-x", data["edges"]["ml-repo"])
 
     def test_graphmem_uses_index_store(self):
         out = self._link(apply=True)
         # retrieves via edges.json even with empty vault related:
         cmd = [PY, f"{REPO}/graphmem.py", "--vault", self.v,
-               "--seed", "landfall", "--depth", "2", "--index", out, "--json"]
+               "--seed", "ml-repo", "--depth", "2", "--index", out, "--json"]
         r = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         d = json.loads(r.stdout)
         titles = [n["title"] for n in d["nodes"]]
-        self.assertIn("GraphRAG", titles)   # edge comes from store, not vault
+        self.assertIn("topic-x", titles)   # edge comes from store, not vault
         self.assertGreater(len(titles), 1)
 
     def test_no_vault_related_after_link(self):
@@ -238,15 +241,15 @@ class TestGenBase(unittest.TestCase):
     def test_gen_base_writes_valid_base(self):
         import gen_base, tempfile, json, yaml
         v = tempfile.mkdtemp(prefix="hermes-genbase-")
-        open(os.path.join(v, "mulat.md"), "w").write("---\ntype: repo\n---\n")
+        open(os.path.join(v, "alpha-proj.md"), "w").write("---\ntype: repo\n---\n")
         edges = os.path.join(tempfile.gettempdir(), "hermes-genbase-edges.json")
-        json.dump({"edges": {"mulat": ["landfall"], "landfall": ["mulat"]}}, open(edges, "w"))
+        json.dump({"edges": {"alpha-proj": ["ml-repo"], "ml-repo": ["alpha-proj"]}}, open(edges, "w"))
         out = os.path.join(v, "Graph Dashboard.base")
         n = gen_base.generate(v, edges, out)
         self.assertGreater(n, 0)
         data = yaml.safe_load(open(out))
         self.assertIn("Top graph hubs", [vw["name"] for vw in data["views"]])
-        self.assertIn("mulat", data["formulas"]["degree"])
+        self.assertIn("alpha-proj", data["formulas"]["degree"])
 
 
 if __name__ == "__main__":

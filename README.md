@@ -4,8 +4,8 @@ Turn an Obsidian vault into a **queryable knowledge graph** and use it as
 agent memory via **ego-subgraph retrieval** — instead of dumping the whole
 vault into context.
 
-Built by Alexander Penuliar as part of a verified-AI portfolio. Stdlib-only
-Python (no pip installs), read-only by default, 20/20 unittest green.
+Stdlib-only Python (no pip installs), read-only by default, 20/20 unittest
+green. Works on any Obsidian vault — bring your own notes.
 
 ## What it does
 
@@ -41,8 +41,11 @@ edge_repo_tech / edge_project_repo / edge_idea_refs  →  link_edges.py  →  ed
 ## Quick start
 
 ```bash
-VAULT="${OBSIDIAN_VAULT_PATH:-$HOME/Documents/Obsidian Vault}"
+VAULT="${OBSIDIAN_VAULT_PATH:-$HOME/your-vault}"
 EDGES="$HOME/graph-eng/edges.json"
+
+# 0. try the bundled sample vault first (no personal notes needed)
+python3 graphmem.py --vault examples/sample-vault --seed "Research Notes" --depth 2
 
 # 1. type any untyped notes (dry-run first; --apply to write)
 python3 migrate_frontmatter.py --vault "$VAULT"        # add --apply to write
@@ -51,8 +54,8 @@ python3 migrate_frontmatter.py --vault "$VAULT"        # add --apply to write
 python3 link_edges.py --vault "$VAULT" --out "$EDGES" --apply
 
 # 3. retrieve a neighborhood
-python3 graphmem.py --vault "$VAULT" --index "$EDGES" --seed mulat --depth 2
-python3 graphmem.py --vault "$VAULT" --index "$EDGES" --seed "typhoon damage" --json
+python3 graphmem.py --vault "$VAULT" --index "$EDGES" --seed "Project Alpha" --depth 2
+python3 graphmem.py --vault "$VAULT" --index "$EDGES" --seed "machine learning" --json
 ```
 
 The retrieval output is what you inject as agent context — the ego-network,

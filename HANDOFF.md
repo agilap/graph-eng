@@ -29,8 +29,8 @@ dry-run by default and only write when given an apply flag. It must never
 delete notes and must be safe to run repeatedly.
 
 After writing both scripts, verify them by running graphmem.py against the
-vault at $OBSIDIAN_VAULT with a seed of mulat and depth
-one, and again with a keyword seed about typhoon damage simulation. Also run
+vault at $OBSIDIAN_VAULT with a seed of "Project Alpha" and depth
+one, and again with a keyword seed about machine learning. Also run
 the migrate script in dry-run mode and report the per-type counts. Report
 what each command printed. Do not commit anything to git.
 
@@ -42,8 +42,8 @@ what each command printed. Do not commit anything to git.
 - Idempotent frontmatter migration.
 
 ## What Hermes verifies afterward (independent)
-- graphmem --seed mulat --depth 1 contains mulat and its neighbors, no
-  archived noise.
-- graphmem keyword mode returns landfall or gabay adjacent nodes.
+- graphmem --seed "Project Alpha" --depth 1 contains Project Alpha and its
+  neighbors, no archived noise.
+- graphmem keyword mode returns adjacent project/tech nodes.
 - migrate dry-run reports counts, writes nothing.
 - Zero pip dependencies.
